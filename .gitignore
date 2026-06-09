@@ -1,0 +1,33 @@
+# --- Terraform ---
+# Local state and backups (may contain secrets / resource details)
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+crash.*.log
+# Variable files that may hold sensitive values
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# --- SSH keys (Terraform-generated, never commit) ---
+*.pem
+*.key
+minecraft_key*
+
+# --- Ansible (generated at deploy time) ---
+ansible/inventory.ini
+*.retry
+
+# --- AWS credentials (never commit) ---
+.aws/
+credentials
+*.credentials
+
+# --- Local env / editor ---
+.env
+.env.*
+.vscode/
+.idea/
+*.swp
+.DS_Store
