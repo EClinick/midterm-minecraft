@@ -6,7 +6,7 @@
 region = "us-east-1"
 
 # Named AWS profile holding your Learner Lab credentials.
-# Set to "" to use environment variables instead (e.g. in GitHub Actions).
+# Set to "" to use the standard AWS environment variables instead.
 aws_profile = "minecraft"
 
 # Instance size. t3.medium (4 GB) is comfortable; t3.small (2 GB) is cheaper.

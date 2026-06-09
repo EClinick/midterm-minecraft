@@ -7,8 +7,8 @@ variable "region" {
 variable "aws_profile" {
   description = <<-EOT
     Named AWS CLI profile holding the Learner Lab credentials (access key, secret
-    key, and session token). Set to "" to fall back to the environment credential
-    chain (used by GitHub Actions).
+    key, and session token). Set to "" to fall back to the standard AWS environment
+    variables instead of a profile.
   EOT
   type        = string
   default     = "minecraft"
@@ -34,8 +34,8 @@ variable "instance_type" {
 variable "ssh_cidr" {
   description = <<-EOT
     CIDR allowed to reach SSH (port 22). Defaults to 0.0.0.0/0 so the pipeline works
-    from anywhere (including CI runners). For better hygiene, set this to your own
-    IP, e.g. "203.0.113.10/32".
+    from anywhere. For better hygiene, set this to your own IP, e.g.
+    "203.0.113.10/32".
   EOT
   type        = string
   default     = "0.0.0.0/0"
