@@ -1,0 +1,23 @@
+---
+# Play 1: wait for the freshly-provisioned EC2 instance to accept SSH.
+# A new Amazon Linux 2023 box needs ~30-90s after RunInstances before sshd is
+# ready and Python is usable. wait_for_connection validates the full Ansible
+# transport (not just an open port), so it is more reliable than wait_for:port.
+- name: Wait for the instance to become reachable over SSH
+  hosts: minecraft
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH connectivity
+      ansible.builtin.wait_for_connection:
+        delay: 5
+        timeout: 300
+
+# Play 2: configure the host — install Docker, then deploy the Minecraft
+# container managed by a graceful-shutdown systemd unit.
+- name: Configure Minecraft server host
+  hosts: minecraft
+  become: true
+  gather_facts: true
+  roles:
+    - docker
+    - minecraft

@@ -1,0 +1,19 @@
+---
+# Container / server settings
+minecraft_image: "itzg/minecraft-server"
+minecraft_container_name: "minecraft"
+minecraft_type: "PAPER" # PAPER (fast, plugin-friendly) or VANILLA, FABRIC, FORGE, ...
+minecraft_memory: "2G" # JVM heap inside the container
+minecraft_port: 25565 # host port exposed to players / nmap
+minecraft_data_dir: "/opt/minecraft/data" # bind-mounted world data (survives container recreation)
+
+# --- Graceful-shutdown timeout hierarchy (must satisfy: timeout_stop_sec > docker_stop_timeout > stop_duration) ---
+# stop_duration:      itzg mc-server-runner traps SIGTERM, runs the in-game `stop`,
+#                     and waits up to this many seconds for the world to save.
+# docker_stop_timeout: `docker stop -t` grace period before Docker sends SIGKILL.
+# timeout_stop_sec:   systemd's TimeoutStopSec before it sends SIGKILL.
+# Keeping them strictly ordered guarantees a clean save with no SIGKILL (exit 137),
+# which is what corrupts a Minecraft world.
+minecraft_stop_duration: 60
+minecraft_docker_stop_timeout: 90
+minecraft_timeout_stop_sec: 120

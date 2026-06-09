@@ -1,0 +1,34 @@
+---
+- name: Create the Minecraft world data directory (bind mount)
+  ansible.builtin.file:
+    path: "{{ minecraft_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Pre-pull the Minecraft server image (faster, more reliable first start)
+  community.docker.docker_image:
+    name: "{{ minecraft_image }}"
+    source: pull
+  # Non-fatal: if the community.docker collection or SDK is unavailable, the
+  # systemd unit's `docker run` will pull the image on first start anyway.
+  failed_when: false
+
+- name: Deploy the Minecraft systemd unit
+  ansible.builtin.template:
+    src: minecraft.service.j2
+    dest: /etc/systemd/system/minecraft.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart minecraft
+
+- name: Enable and start the Minecraft service
+  ansible.builtin.systemd:
+    name: minecraft
+    enabled: true
+    state: started
+    daemon_reload: true

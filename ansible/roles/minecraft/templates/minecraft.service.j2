@@ -1,0 +1,44 @@
+# {{ ansible_managed }}
+# Minecraft server running as a Docker container (itzg/minecraft-server),
+# managed by systemd so it auto-starts on reboot and stops gracefully.
+#
+# Graceful-shutdown timeout hierarchy (enforced from role variables):
+#   TimeoutStopSec ({{ minecraft_timeout_stop_sec }}s)
+#     > docker stop -t ({{ minecraft_docker_stop_timeout }}s)
+#       > STOP_DURATION ({{ minecraft_stop_duration }}s, in-container world save)
+# This ordering guarantees the world saves fully before any SIGKILL.
+
+[Unit]
+Description=Minecraft Server (Docker / itzg)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+# Allow the in-container save (STOP_DURATION) to finish before systemd gives up.
+TimeoutStopSec={{ minecraft_timeout_stop_sec }}
+
+# Remove any stale container left by a crash or unclean reboot so start never wedges.
+# The leading '-' tells systemd to ignore a non-zero exit (e.g. nothing to remove).
+ExecStartPre=-/usr/bin/docker rm -f {{ minecraft_container_name }}
+
+# Run attached (foreground) so systemd tracks the container lifecycle and forwards
+# signals. Logs stream to journald (view with: journalctl -u minecraft).
+ExecStart=/usr/bin/docker run --name {{ minecraft_container_name }} --rm \
+  -p {{ minecraft_port }}:25565 \
+  -e EULA=TRUE \
+  -e TYPE={{ minecraft_type }} \
+  -e MEMORY={{ minecraft_memory }} \
+  -e STOP_DURATION={{ minecraft_stop_duration }} \
+  -v {{ minecraft_data_dir }}:/data \
+  {{ minecraft_image }}
+
+# Graceful stop: SIGTERM -> mc-server-runner issues the in-game `stop`, world saves,
+# container exits cleanly. -t bounds the wait below TimeoutStopSec above.
+ExecStop=/usr/bin/docker stop -t {{ minecraft_docker_stop_timeout }} {{ minecraft_container_name }}
+
+[Install]
+WantedBy=multi-user.target

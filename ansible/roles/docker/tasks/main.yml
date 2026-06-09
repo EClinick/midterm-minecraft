@@ -1,0 +1,29 @@
+---
+- name: Install Docker (from Amazon Linux 2023 repositories)
+  ansible.builtin.dnf:
+    name: docker
+    state: present
+    update_cache: true
+
+- name: Enable and start the Docker service
+  ansible.builtin.systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Add ec2-user to the docker group
+  ansible.builtin.user:
+    name: ec2-user
+    groups: docker
+    append: true
+  # Lets the admin user run docker without sudo on subsequent logins
+  # (takes effect on a new shell session).
+
+- name: Ensure the Python Docker SDK is available for Ansible docker modules
+  ansible.builtin.pip:
+    name: docker
+    state: present
+  # Used if you later manage containers with community.docker modules. The
+  # systemd unit itself shells out to the docker CLI and does not require this,
+  # so failure here is non-fatal.
+  failed_when: false
