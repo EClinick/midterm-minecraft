@@ -65,7 +65,7 @@ This project is developed and run from **WSL2 Ubuntu** on Windows, but I believe
 
 ### 1. Install the tools
 
-Make sure all the tools are installed, and if not go to the corersponding links above to find out how to install them on your linux based OS. 
+Make sure all the tools are installed, and if not go to the corresponding links above to find out how to install them on your linux based OS. 
 
 Verify everything resolves:
 
