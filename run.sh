@@ -89,6 +89,6 @@ elif [ "$COMMAND" = "verify" ]; then
 # anything else: show usage
 # ---------------------------------------------------------------------------
 else
-  echo "Usage: ./run.sh [deploy|destroy|verify]"
+  echo "Usage: bash ./run.sh [deploy|destroy|verify]"
   exit 1
 fi
