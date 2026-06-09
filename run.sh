@@ -43,9 +43,14 @@ if [ "$COMMAND" = "deploy" ]; then
   SSH_USER=$(terraform -chdir=terraform output -raw ssh_user)
   KEY_PATH=$(terraform -chdir=terraform output -raw private_key_path)
 
+  # Turn the key path into a full (absolute) path so Ansible can find it no
+  # matter which directory it runs from. Terraform writes the key inside the
+  # terraform/ folder, so we look for it there.
+  KEY_FULL_PATH=$(realpath "terraform/$KEY_PATH")
+
   # Write the inventory file that tells Ansible which server to configure.
   echo "[minecraft]" > ansible/inventory.ini
-  echo "$PUBLIC_IP ansible_user=$SSH_USER ansible_ssh_private_key_file=../terraform/$KEY_PATH" >> ansible/inventory.ini
+  echo "$PUBLIC_IP ansible_user=$SSH_USER ansible_ssh_private_key_file=$KEY_FULL_PATH" >> ansible/inventory.ini
   echo "Inventory written for $PUBLIC_IP"
 
   echo "==> Step 4: Configuring the server with Ansible (installs Docker + Minecraft)"
