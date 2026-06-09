@@ -82,6 +82,7 @@ elif [ "$COMMAND" = "verify" ]; then
 
   PUBLIC_IP=$(terraform -chdir=terraform output -raw public_ip)
   echo "==> Checking the Minecraft port on $PUBLIC_IP"
+  echo "==> Running nmap -sV -Pn -p T:$PORT $PUBLIC_IP"
   nmap -sV -Pn -p "T:$PORT" "$PUBLIC_IP"
 
 
